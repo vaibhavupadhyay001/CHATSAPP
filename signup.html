@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatApp — Sign Up</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <p class="card-brand">// chatapp</p>
+      <h1>Create account</h1>
+      <p class="subtitle">Join and start chatting instantly.</p>
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Alice Smith" autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password <span style="color:var(--text-3);font-weight:400;">(min 6 chars)</span></label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+
+      <button class="btn btn-primary" id="signup-btn">Create Account</button>
+
+      <p class="msg-error"   id="signup-error"></p>
+      <p class="msg-success" id="signup-success"></p>
+
+      <p class="redirect-link">
+        Already have an account? <a href="index.html">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { signup } from './auth.js';
+    import { getCurrentUser } from './auth.js';
+
+    // Already logged in? Go to chat
+    if (getCurrentUser()) window.location.href = 'chat.html';
+
+    const nameEl      = document.getElementById('name');
+    const emailEl     = document.getElementById('email');
+    const passEl      = document.getElementById('password');
+    const signupBtn   = document.getElementById('signup-btn');
+    const errorEl     = document.getElementById('signup-error');
+    const successEl   = document.getElementById('signup-success');
+
+    function showError(msg)   { errorEl.textContent = msg;   errorEl.classList.add('show');   successEl.classList.remove('show'); }
+    function showSuccess(msg) { successEl.textContent = msg; successEl.classList.add('show'); errorEl.classList.remove('show'); }
+    function clearMessages()  { errorEl.classList.remove('show'); successEl.classList.remove('show'); }
+
+    function handleSignup() {
+      clearMessages();
+
+      const result = signup({
+        name:     nameEl.value,
+        email:    emailEl.value,
+        password: passEl.value,
+      });
+
+      if (result.ok) {
+        showSuccess('Account created! Redirecting to login…');
+        setTimeout(() => window.location.href = 'index.html', 1400);
+      } else {
+        showError(result.error);
+      }
+    }
+
+    signupBtn.addEventListener('click', handleSignup);
+
+    [nameEl, emailEl, passEl].forEach((el) =>
+      el.addEventListener('keydown', (e) => e.key === 'Enter' && handleSignup())
+    );
+  </script>
+</body>
+</html>

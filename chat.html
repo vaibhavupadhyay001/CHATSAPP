@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatApp — Chat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN CHAT LAYOUT
+     ══════════════════════════════════════════════════════════ -->
+<div class="chat-app">
+
+  <!-- Top Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-dot"></div>
+      <span class="brand-name">chatapp</span>
+    </div>
+
+    <div class="navbar-right">
+      <!-- Bot online status -->
+      <div class="bot-status">
+        <div class="bot-status-dot"></div>
+        <span>Vera online</span>
+      </div>
+
+      <!-- Profile avatar button -->
+      <button class="profile-btn" id="profile-btn" title="Your profile">
+        <!-- Filled dynamically with initials or img -->
+      </button>
+
+      <!-- Dropdown menu -->
+      <div class="dropdown" id="profile-dropdown" role="menu">
+        <div class="dropdown-header">
+          <div class="dropdown-name" id="dd-name">—</div>
+          <div class="dropdown-email" id="dd-email">—</div>
+        </div>
+
+        <button class="dropdown-item" id="dd-view-profile">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          View Profile
+        </button>
+
+        <button class="dropdown-item" id="dd-edit-profile">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Profile
+        </button>
+
+        <button class="dropdown-item danger" id="dd-logout">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Message area -->
+  <div id="chat-messages">
+    <!-- Welcome state (hidden once messages load) -->
+    <div class="chat-welcome" id="chat-welcome">
+      <div class="chat-welcome-icon">💬</div>
+      <h2>Start a conversation</h2>
+      <p>Say hello to Vera — your always-online chat companion.</p>
+    </div>
+
+    <!-- Typing indicator (hidden by default) -->
+    <div id="typing-indicator" hidden>
+      <div class="ti-avatar">V</div>
+      <div class="ti-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input bar -->
+  <div class="input-bar">
+    <input
+      type="text"
+      id="msg-input"
+      placeholder="Type a message…"
+      autocomplete="off"
+      maxlength="1000"
+    />
+    <button id="send-btn" title="Send message" aria-label="Send">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     VIEW PROFILE MODAL
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="view-profile-modal">
+  <div class="modal" role="dialog" aria-labelledby="view-modal-title">
+    <div class="modal-header">
+      <span class="modal-title" id="view-modal-title">Profile</span>
+      <button class="modal-close" data-close="view-profile-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="profile-pic-section">
+        <div class="profile-pic-large" id="view-pic">—</div>
+        <div>
+          <div class="profile-info-name" id="view-name">—</div>
+          <div class="profile-info-email" id="view-email">—</div>
+          <div class="profile-info-bio" id="view-bio" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="view-profile-modal">Close</button>
+      <button class="btn btn-primary" id="view-to-edit-btn" style="max-width:140px;">Edit Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     EDIT PROFILE MODAL
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="edit-profile-modal">
+  <div class="modal" role="dialog" aria-labelledby="edit-modal-title">
+    <div class="modal-header">
+      <span class="modal-title" id="edit-modal-title">Edit Profile</span>
+      <button class="modal-close" data-close="edit-profile-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- DP preview -->
+      <div class="profile-pic-section" style="margin-bottom:20px;">
+        <div class="profile-pic-large" id="edit-pic-preview">—</div>
+        <label id="dp-upload-label" for="dp-upload">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload photo
+        </label>
+        <input type="file" id="dp-upload" accept="image/*" />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-name">Display Name</label>
+        <input type="text" id="edit-name" placeholder="Your name" />
+      </div>
+
+      <div class="form-group">
+        <label for="edit-bio">Bio</label>
+        <textarea id="edit-bio" rows="3" placeholder="Tell us a little about yourself…"></textarea>
+      </div>
+
+      <p class="msg-error"   id="edit-error"></p>
+      <p class="msg-success" id="edit-success"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="edit-profile-modal">Cancel</button>
+      <button class="btn btn-primary" id="save-profile-btn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     JS — Chat page controller
+     ══════════════════════════════════════════════════════════ -->
+<script type="module">
+  import { requireAuth, logout, getCurrentUser } from './auth.js';
+  import { loadProfile, updateProfile, fileToBase64, getInitials } from './profile.js';
+  import { sendMessage, loadMessageHistory, scrollToBottom } from './chat.js';
+  import { initState, getState, setState } from './state.js';
+
+  // ── Guard: redirect unauthenticated users ────────────────────
+  requireAuth();
+
+  // ── Initialise state from session ───────────────────────────
+  initState();
+
+  // ── DOM refs ─────────────────────────────────────────────────
+  const msgInput       = document.getElementById('msg-input');
+  const sendBtn        = document.getElementById('send-btn');
+  const profileBtn     = document.getElementById('profile-btn');
+  const dropdown       = document.getElementById('profile-dropdown');
+  const ddName         = document.getElementById('dd-name');
+  const ddEmail        = document.getElementById('dd-email');
+  const chatWelcome    = document.getElementById('chat-welcome');
+
+  // View profile modal
+  const viewModal      = document.getElementById('view-profile-modal');
+  const viewPic        = document.getElementById('view-pic');
+  const viewName       = document.getElementById('view-name');
+  const viewEmail      = document.getElementById('view-email');
+  const viewBio        = document.getElementById('view-bio');
+  const viewToEditBtn  = document.getElementById('view-to-edit-btn');
+
+  // Edit profile modal
+  const editModal      = document.getElementById('edit-profile-modal');
+  const editPicPreview = document.getElementById('edit-pic-preview');
+  const dpUpload       = document.getElementById('dp-upload');
+  const editNameEl     = document.getElementById('edit-name');
+  const editBioEl      = document.getElementById('edit-bio');
+  const editError      = document.getElementById('edit-error');
+  const editSuccess    = document.getElementById('edit-success');
+  const saveProfileBtn = document.getElementById('save-profile-btn');
+
+  // Ephemeral state for the edit modal
+  let _pendingPic = null;   // base64 string or null
+
+  // ── Helper: refresh navbar avatar ────────────────────────────
+  function refreshAvatar(user) {
+    profileBtn.innerHTML = '';
+    if (user.profilePic) {
+      const img = document.createElement('img');
+      img.src = user.profilePic;
+      img.alt = user.name;
+      profileBtn.appendChild(img);
+    } else {
+      profileBtn.textContent = getInitials(user.name);
+    }
+    ddName.textContent  = user.name;
+    ddEmail.textContent = user.email;
+  }
+
+  // ── Helper: fill a pic element (large avatar) ─────────────────
+  function setPicElement(el, user) {
+    el.innerHTML = '';
+    if (user.profilePic) {
+      const img = document.createElement('img');
+      img.src = user.profilePic;
+      img.alt = user.name;
+      el.appendChild(img);
+    } else {
+      el.textContent = getInitials(user.name);
+    }
+  }
+
+  // ── Initialise UI with current user ──────────────────────────
+  function initUI() {
+    const user = getState().currentUser;
+    refreshAvatar(user);
+
+    // Load chat history (hides welcome if messages exist)
+    loadMessageHistory(user);
+    const msgs = document.querySelectorAll('.msg-wrap');
+    if (msgs.length > 0 && chatWelcome) chatWelcome.style.display = 'none';
+  }
+
+  initUI();
+
+  // ── Dropdown toggle ───────────────────────────────────────────
+  profileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dropdown.classList.toggle('open');
+  });
+  document.addEventListener('click', () => dropdown.classList.remove('open'));
+  dropdown.addEventListener('click', (e) => e.stopPropagation());
+
+  // ── Modal helpers ─────────────────────────────────────────────
+  function openModal(el)  { el.classList.add('open');    }
+  function closeModal(el) { el.classList.remove('open'); }
+
+  // Close buttons (data-close attribute)
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.close;
+      closeModal(document.getElementById(id));
+    });
+  });
+
+  // Close modal on overlay click
+  [viewModal, editModal].forEach((m) => {
+    m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
+  });
+
+  // ── View Profile ──────────────────────────────────────────────
+  function openViewProfile() {
+    dropdown.classList.remove('open');
+    const user = loadProfile(getState().currentUser.id) ?? getState().currentUser;
+    setPicElement(viewPic, user);
+    viewName.textContent  = user.name;
+    viewEmail.textContent = user.email;
+    viewBio.textContent   = user.bio || 'No bio yet.';
+    openModal(viewModal);
+  }
+
+  document.getElementById('dd-view-profile').addEventListener('click', openViewProfile);
+  viewToEditBtn.addEventListener('click', () => { closeModal(viewModal); openEditProfile(); });
+
+  // ── Edit Profile ──────────────────────────────────────────────
+  function openEditProfile() {
+    dropdown.classList.remove('open');
+    _pendingPic = null;
+    editError.classList.remove('show');
+    editSuccess.classList.remove('show');
+
+    const user = loadProfile(getState().currentUser.id) ?? getState().currentUser;
+    editNameEl.value = user.name;
+    editBioEl.value  = user.bio || '';
+    setPicElement(editPicPreview, user);
+    dpUpload.value   = '';
+
+    openModal(editModal);
+  }
+
+  document.getElementById('dd-edit-profile').addEventListener('click', openEditProfile);
+
+  // DP upload — convert to base64 and preview immediately
+  dpUpload.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const b64 = await fileToBase64(file);
+      _pendingPic = b64;
+      editPicPreview.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = b64;
+      editPicPreview.appendChild(img);
+    } catch {
+      editError.textContent = 'Failed to read image.';
+      editError.classList.add('show');
+    }
+  });
+
+  // Save profile changes
+  saveProfileBtn.addEventListener('click', () => {
+    editError.classList.remove('show');
+    editSuccess.classList.remove('show');
+
+    const updates = { name: editNameEl.value, bio: editBioEl.value };
+    if (_pendingPic !== null) updates.profilePic = _pendingPic;
+
+    const result = updateProfile(getState().currentUser.id, updates);
+
+    if (!result.ok) {
+      editError.textContent = result.error;
+      editError.classList.add('show');
+      return;
+    }
+
+    // Sync state and refresh avatar
+    setState({ currentUser: result.user });
+    refreshAvatar(result.user);
+
+    editSuccess.textContent = 'Profile updated!';
+    editSuccess.classList.add('show');
+    setTimeout(() => closeModal(editModal), 1200);
+  });
+
+  // ── Logout ────────────────────────────────────────────────────
+  document.getElementById('dd-logout').addEventListener('click', () => {
+    dropdown.classList.remove('open');
+    logout();   // clears session + redirects
+  });
+
+  // ── Message sending ───────────────────────────────────────────
+  async function handleSend() {
+    const text = msgInput.value.trim();
+    if (!text) return;
+
+    msgInput.value = '';
+    if (chatWelcome) chatWelcome.style.display = 'none';
+
+    // Move typing indicator to bottom before bot replies
+    const tiEl = document.getElementById('typing-indicator');
+    document.getElementById('chat-messages').appendChild(tiEl);
+
+    await sendMessage(text, getState().currentUser);
+  }
+
+  sendBtn.addEventListener('click', handleSend);
+  msgInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+</script>
+
+</body>
+</html>
